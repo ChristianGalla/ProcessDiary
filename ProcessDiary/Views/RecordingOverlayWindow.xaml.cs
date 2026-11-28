@@ -56,13 +56,46 @@ public sealed partial class RecordingOverlayWindow : Window
     /// <summary>Shows the overlay as a dot in the configured corner of the primary monitor.</summary>
     public void Show()
     {
+        if (!_settings.Current.ShowRecordingOverlay)
+        {
+            AppWindow.Hide();
+            return;
+        }
+
         var handle = WindowNative.GetWindowHandle(this);
 
         // The shape is applied before and after activation, because showing the window can reset its size and frame.
         ApplyPosition(handle);
         Activate();
         ApplyPosition(handle);
+        StartKeepOnTopTimer();
+    }
 
+    private void OnSettingsChanged(object? sender, EventArgs e)
+    {
+        DispatcherQueue.TryEnqueue(ApplyVisibilityAndPosition);
+    }
+
+    private void ApplyVisibilityAndPosition()
+    {
+        var current = _settings.Current;
+        if (!current.ShowRecordingOverlay)
+        {
+            _keepOnTopTimer?.Stop();
+            AppWindow.Hide();
+            return;
+        }
+
+        var handle = WindowNative.GetWindowHandle(this);
+        AppWindow.Show();
+        ApplyPosition(handle);
+        _styler.BringToTop(handle);
+        StartKeepOnTopTimer();
+    }
+
+    private void StartKeepOnTopTimer()
+    {
+        var handle = WindowNative.GetWindowHandle(this);
         if (_keepOnTopTimer is null)
         {
             _keepOnTopTimer = DispatcherQueue.CreateTimer();
@@ -71,11 +104,6 @@ public sealed partial class RecordingOverlayWindow : Window
         }
 
         _keepOnTopTimer.Start();
-    }
-
-    private void OnSettingsChanged(object? sender, EventArgs e)
-    {
-        DispatcherQueue.TryEnqueue(() => ApplyPosition(WindowNative.GetWindowHandle(this)));
     }
 
     private void ApplyPosition(nint handle)

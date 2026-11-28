@@ -19,6 +19,20 @@ public sealed class UpdateCheckServiceTests
     }
 
     [Fact]
+    public void DiarySettings_OverlayAndCaptureBorderAreEnabledByDefault()
+    {
+        var settings = new DiarySettings(
+            @"C:\screenshots",
+            CaptureMode.ActiveWindow,
+            TimeSpan.FromMinutes(1),
+            true,
+            TimeSpan.FromSeconds(1));
+
+        Assert.True(settings.ShowRecordingOverlay);
+        Assert.True(settings.ShowCaptureBorder);
+    }
+
+    [Fact]
     public void DiarySettings_OlderJsonDefaultsUpdateChecksToEnabled()
     {
         const string json = """
@@ -35,6 +49,8 @@ public sealed class UpdateCheckServiceTests
 
         Assert.NotNull(settings);
         Assert.True(settings.CheckForUpdates);
+        Assert.True(settings.ShowRecordingOverlay);
+        Assert.True(settings.ShowCaptureBorder);
     }
 
     [Theory]

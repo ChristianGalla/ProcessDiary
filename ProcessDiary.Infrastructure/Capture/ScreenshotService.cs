@@ -112,6 +112,7 @@ internal sealed class ScreenshotService : IScreenshotService, IDisposable
             _winRtDevice!, DirectXPixelFormat.B8G8R8A8UIntNormalized, 1, item.Size);
         using var session = framePool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled = false;
+        session.IsBorderRequired = _settings.Current.ShowCaptureBorder;
 
         var frameSource = new TaskCompletionSource<Direct3D11CaptureFrame>(TaskCreationOptions.RunContinuationsAsynchronously);
         framePool.FrameArrived += (sender, _) =>

@@ -40,21 +40,30 @@
 
             <StackPanel Spacing="8">
                 <TextBlock Text="Recording indicator" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ToggleSwitch
+                    Header="Show recording overlay"
+                    IsOn="{x:Bind ViewModel.ShowRecordingOverlay, Mode=TwoWay}" />
+                <ToggleSwitch
+                    Header="Show the capture border around the active window or screen"
+                    IsOn="{x:Bind ViewModel.ShowCaptureBorder, Mode=TwoWay}" />
                 <ComboBox
                     Header="Corner"
                     DisplayMemberPath="Label"
                     ItemsSource="{x:Bind ViewModel.OverlayCorners}"
+                    IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedOverlayCorner, Mode=TwoWay}" />
                 <NumberBox
                     Header="Horizontal margin (pixels)"
                     Minimum="0"
                     SpinButtonPlacementMode="Inline"
+                    IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
                     Value="{x:Bind ViewModel.OverlayHorizontalMargin, Mode=TwoWay}" />
                 <TextBlock Text="{x:Bind ViewModel.OverlayHorizontalMarginError, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                 <NumberBox
                     Header="Vertical margin (pixels)"
                     Minimum="0"
                     SpinButtonPlacementMode="Inline"
+                    IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
                     Value="{x:Bind ViewModel.OverlayVerticalMargin, Mode=TwoWay}" />
                 <TextBlock Text="{x:Bind ViewModel.OverlayVerticalMarginError, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
             </StackPanel>

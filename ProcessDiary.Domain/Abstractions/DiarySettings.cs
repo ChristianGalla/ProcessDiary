@@ -12,6 +12,8 @@ namespace ProcessDiary.Domain.Abstractions;
 /// <param name="OverlayVerticalMargin">Vertical distance from the nearest display border in device-independent pixels.</param>
 /// <param name="StartInBackground">Whether the main window stays hidden when the app starts.</param>
 /// <param name="CheckForUpdates">Whether unpackaged builds check GitHub for newer releases.</param>
+/// <param name="ShowRecordingOverlay">Whether the recording state overlay is shown.</param>
+/// <param name="ShowCaptureBorder">Whether Windows outlines the captured window or monitor during capture.</param>
 public sealed record DiarySettings(
     string ScreenshotFolder,
     CaptureMode CaptureMode,
@@ -23,5 +25,7 @@ public sealed record DiarySettings(
     double OverlayHorizontalMargin = 16,
     double OverlayVerticalMargin = 16,
     bool StartInBackground = false,
-    bool CheckForUpdates = true);
+    bool CheckForUpdates = true,
+    bool ShowRecordingOverlay = true,
+    bool ShowCaptureBorder = true);
 

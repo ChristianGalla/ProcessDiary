@@ -46,6 +46,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CaptureOnActivityChange { get; set; }
 
+    [ObservableProperty]
+    public partial bool ShowRecordingOverlay { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ShowCaptureBorder { get; set; } = true;
+
     private OverlayCornerOption _selectedOverlayCorner = AllOverlayCorners[1];
     private double _overlayHorizontalMargin = 16;
     private double _overlayVerticalMargin = 30;
@@ -184,6 +190,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             IntervalSeconds = current.CaptureInterval.TotalSeconds;
             SelectedMode = AllModes.First(m => m.Mode == current.CaptureMode);
             CaptureOnActivityChange = current.CaptureOnActivityChange;
+            ShowRecordingOverlay = current.ShowRecordingOverlay;
+            ShowCaptureBorder = current.ShowCaptureBorder;
             SelectedOverlayCorner = AllOverlayCorners.First(c => c.Corner == current.OverlayCorner);
             OverlayHorizontalMargin = current.OverlayHorizontalMargin;
             OverlayVerticalMargin = current.OverlayVerticalMargin;
@@ -213,6 +221,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSelectedModeChanged(CaptureModeOption value) => QueueSave();
 
     partial void OnCaptureOnActivityChangeChanged(bool value) => QueueSave();
+
+    partial void OnShowRecordingOverlayChanged(bool value) => QueueSave();
+
+    partial void OnShowCaptureBorderChanged(bool value) => QueueSave();
 
     partial void OnRetentionEnabledChanged(bool value) => QueueSave();
 
@@ -325,7 +337,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             OverlayHorizontalMargin = OverlayHorizontalMargin,
             OverlayVerticalMargin = OverlayVerticalMargin,
             StartInBackground = StartInBackground,
-            CheckForUpdates = CheckForUpdates
+            CheckForUpdates = CheckForUpdates,
+            ShowRecordingOverlay = ShowRecordingOverlay,
+            ShowCaptureBorder = ShowCaptureBorder
         };
 
         try
