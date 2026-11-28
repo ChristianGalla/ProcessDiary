@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Xaml;
 using ProcessDiary.Application.Privacy;
 using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Services;
@@ -128,25 +129,53 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool CheckForUpdates { get; set; } = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScreenshotFolderErrorVisibility))]
     public partial string? ScreenshotFolderError { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CaptureIntervalErrorVisibility))]
     public partial string? CaptureIntervalError { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OverlayHorizontalMarginErrorVisibility))]
     public partial string? OverlayHorizontalMarginError { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OverlayVerticalMarginErrorVisibility))]
     public partial string? OverlayVerticalMarginError { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RetentionDaysErrorVisibility))]
     public partial string? RetentionDaysError { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeleteMessageVisibility))]
     public partial string? DeleteMessage { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeleteErrorVisibility))]
     public partial string? DeleteError { get; set; }
+
+    public Visibility ScreenshotFolderErrorVisibility =>
+        string.IsNullOrWhiteSpace(ScreenshotFolderError) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility CaptureIntervalErrorVisibility =>
+        string.IsNullOrWhiteSpace(CaptureIntervalError) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility OverlayHorizontalMarginErrorVisibility =>
+        string.IsNullOrWhiteSpace(OverlayHorizontalMarginError) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility OverlayVerticalMarginErrorVisibility =>
+        string.IsNullOrWhiteSpace(OverlayVerticalMarginError) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility RetentionDaysErrorVisibility =>
+        string.IsNullOrWhiteSpace(RetentionDaysError) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility DeleteMessageVisibility =>
+        string.IsNullOrWhiteSpace(DeleteMessage) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility DeleteErrorVisibility =>
+        string.IsNullOrWhiteSpace(DeleteError) ? Visibility.Collapsed : Visibility.Visible;
 
     /// <summary>Initializes the view model and loads the current settings.</summary>
     /// <param name="store">Stores the settings.</param>
