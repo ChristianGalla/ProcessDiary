@@ -24,6 +24,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\ProcessDiary\Strings\**\*.resw" Link="Localization\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ProcessDiary\**\*.cs" Exclude="..\ProcessDiary\bin\**;..\ProcessDiary\obj\**" Link="ProductionSource\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ProcessDiary\**\*.xaml" Exclude="..\ProcessDiary\bin\**;..\ProcessDiary\obj\**" Link="ProductionSource\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ProcessDiary.Domain\ProcessDiary.Domain.csproj" />
     <ProjectReference Include="..\ProcessDiary.Application\ProcessDiary.Application.csproj" />
     <ProjectReference Include="..\ProcessDiary.Infrastructure\ProcessDiary.Infrastructure.csproj" />

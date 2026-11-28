@@ -10,28 +10,28 @@
 
     <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Padding="24" Spacing="12" HorizontalAlignment="Stretch">
-            <TextBlock Text="About ProcessDiary" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="About_Title" Style="{StaticResource TitleTextBlockStyle}" />
             <TextBlock x:Name="VersionTextBlock" Style="{StaticResource BodyStrongTextBlockStyle}" />
             <TextBlock
-                Text="ProcessDiary builds a visual diary of your computer activity from screenshots and the applications you use. It is a transparent journaling tool, not a surveillance tool."
+                x:Uid="About_Description"
                 TextWrapping="Wrap" />
-            <TextBlock Text="Your privacy" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
+            <TextBlock x:Uid="About_PrivacyHeading" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
             <TextBlock TextWrapping="Wrap">
-                <Run Text="• Everything is stored locally on this computer." />
+                <Run x:Uid="About_PrivacyLocal" />
                 <LineBreak />
-                <Run Text="• The recording status is always visible while ProcessDiary is recording." />
+                <Run x:Uid="About_PrivacyVisible" />
                 <LineBreak />
-                <Run Text="• Nothing is sent over the network." />
+                <Run x:Uid="About_PrivacyNetwork" />
                 <LineBreak />
-                <Run Text="• You can pause recording and delete your data at any time." />
+                <Run x:Uid="About_PrivacyControl" />
             </TextBlock>
-            <TextBlock Text="Details" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
-            <TextBlock x:Name="AuthorTextBlock" Text="Author: Christian Galla" />
+            <TextBlock x:Uid="About_DetailsHeading" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
+            <TextBlock x:Name="AuthorTextBlock" x:Uid="About_AuthorDetails" />
             <TextBlock x:Name="PackagingTextBlock" />
             <TextBlock x:Name="RuntimeTextBlock" />
-            <HyperlinkButton Content="Project on GitHub" NavigateUri="https://github.com/ChristianGalla/ProcessDiary" Padding="0" />
+            <HyperlinkButton x:Uid="About_GitHub" NavigateUri="https://github.com/ChristianGalla/ProcessDiary" Padding="0" />
 
-            <TextBlock Text="ProcessDiary license" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
+            <TextBlock x:Uid="About_ProcessDiaryLicense" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
             <TextBlock
                 Text="{x:Bind License, Mode=OneTime}"
                 TextWrapping="Wrap"
@@ -39,7 +39,7 @@
                 HorizontalAlignment="Stretch"
                 FontFamily="Cascadia Mono, Consolas, monospace" />
 
-            <TextBlock Text="Third-party licenses" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
+            <TextBlock x:Uid="About_ThirdPartyLicenses" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0" />
             <controls:DataGrid
                 x:Name="ThirdPartyLicensesGrid"
                 AutoGenerateColumns="False"
@@ -49,40 +49,40 @@
                 IsReadOnly="True"
                 ItemsSource="{x:Bind ThirdPartyLicenses, Mode=OneTime}">
                 <controls:DataGrid.Columns>
-                    <controls:DataGridTemplateColumn Header="Package" Tag="PackageId" Width="3*" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_Package" Tag="PackageId" Width="3*" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <TextBlock Text="{x:Bind PackageId, Mode=OneTime}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Padding="8,4" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>
-                    <controls:DataGridTemplateColumn Header="Version" Tag="PackageVersion" Width="SizeToCells" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_Version" Tag="PackageVersion" Width="SizeToCells" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <TextBlock Text="{x:Bind PackageVersion, Mode=OneTime}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Padding="8,4" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>
-                    <controls:DataGridTemplateColumn Header="Author" Tag="Authors" Width="2*" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_Author" Tag="Authors" Width="2*" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <TextBlock Text="{x:Bind Authors, Mode=OneTime}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Padding="8,4" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>
-                    <controls:DataGridTemplateColumn Header="License" Tag="License" Width="SizeToCells" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_License" Tag="License" Width="SizeToCells" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <TextBlock Text="{x:Bind License, Mode=OneTime}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Padding="8,4" />
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>
-                    <controls:DataGridTemplateColumn Header="License file" Tag="LicenseFile" CanUserSort="False" Width="SizeToHeader" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_LicenseFile" Tag="LicenseFile" CanUserSort="False" Width="SizeToHeader" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <Button
+                                    x:Uid="About_View"
                                     Tag="{x:Bind LicenseFilePath, Mode=OneTime}"
-                                    Content="View"
                                     Click="LicenseFileButton_Click"
                                     Margin="8,4"
                                     MinWidth="0"
@@ -90,12 +90,12 @@
                             </DataTemplate>
                         </controls:DataGridTemplateColumn.CellTemplate>
                     </controls:DataGridTemplateColumn>
-                    <controls:DataGridTemplateColumn Header="Project" Tag="PackageProjectUrl" CanUserSort="False" Width="SizeToHeader" MinWidth="0">
+                    <controls:DataGridTemplateColumn x:Uid="About_Project" Tag="PackageProjectUrl" CanUserSort="False" Width="SizeToHeader" MinWidth="0">
                         <controls:DataGridTemplateColumn.CellTemplate>
                             <DataTemplate x:DataType="models:ThirdPartyLicenseEntry">
                                 <HyperlinkButton
+                                    x:Uid="About_Open"
                                     NavigateUri="{x:Bind PackageProjectUri, Mode=OneTime}"
-                                    Content="Open"
                                     Margin="8,4"
                                     Padding="0"
                                     MinWidth="0"

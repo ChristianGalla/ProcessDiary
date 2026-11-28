@@ -3,8 +3,7 @@
     x:Class="ProcessDiary.Views.RecordingOverlayWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:presentation="using:ProcessDiary.Presentation"
-    Title="ProcessDiary status">
+    xmlns:presentation="using:ProcessDiary.Presentation">
 
     <Grid Background="{x:Bind presentation:StatusPresentation.GetBrush(ViewModel.State), Mode=OneWay}" />
 </Window>

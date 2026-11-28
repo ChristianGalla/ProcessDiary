@@ -14,10 +14,16 @@ public sealed partial class MainWindow : Window
     /// <param name="viewModel">The view model of the shell.</param>
     /// <param name="navigation">Shows the pages.</param>
     /// <param name="shell">Receives this window for services that need its handle.</param>
-    public MainWindow(MainViewModel viewModel, INavigationService navigation, IShellWindowService shell)
+    /// <param name="strings">Resolves the localized window title.</param>
+    public MainWindow(
+        MainViewModel viewModel,
+        INavigationService navigation,
+        IShellWindowService shell,
+        ILocalizedStrings strings)
     {
         ViewModel = viewModel;
         InitializeComponent();
+        Title = strings.Get("Shell_Window_Title");
 
         shell.Attach(this);
         navigation.Initialize(PageHost);

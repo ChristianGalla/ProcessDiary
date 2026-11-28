@@ -6,23 +6,23 @@
 
     <StackPanel Orientation="Horizontal" Spacing="12">
         <ComboBox
-            Header="Period"
+            x:Uid="Filter_Period"
             MinWidth="240"
             DisplayMemberPath="Label"
             ItemsSource="{x:Bind Filter.Options, Mode=OneWay}"
             SelectedItem="{x:Bind Filter.SelectedOption, Mode=TwoWay}" />
         <CalendarDatePicker
-            Header="Date"
+            x:Uid="Filter_Date"
             Date="{x:Bind Filter.SelectedDate, Mode=TwoWay}"
             Visibility="{x:Bind Filter.ShowDate, Mode=OneWay}" />
         <StackPanel
             Orientation="Horizontal"
             Spacing="12"
             Visibility="{x:Bind Filter.ShowRange, Mode=OneWay}">
-            <CalendarDatePicker Header="From" Date="{x:Bind Filter.FromDate, Mode=TwoWay}" />
-            <TimePicker Header="From time" ClockIdentifier="24HourClock" Time="{x:Bind Filter.FromTime, Mode=TwoWay}" />
-            <CalendarDatePicker Header="To" Date="{x:Bind Filter.ToDate, Mode=TwoWay}" />
-            <TimePicker Header="To time" ClockIdentifier="24HourClock" Time="{x:Bind Filter.ToTime, Mode=TwoWay}" />
+            <CalendarDatePicker x:Uid="Filter_From" Date="{x:Bind Filter.FromDate, Mode=TwoWay}" />
+            <TimePicker x:Uid="Filter_FromTime" ClockIdentifier="24HourClock" Time="{x:Bind Filter.FromTime, Mode=TwoWay}" />
+            <CalendarDatePicker x:Uid="Filter_To" Date="{x:Bind Filter.ToDate, Mode=TwoWay}" />
+            <TimePicker x:Uid="Filter_ToTime" ClockIdentifier="24HourClock" Time="{x:Bind Filter.ToTime, Mode=TwoWay}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

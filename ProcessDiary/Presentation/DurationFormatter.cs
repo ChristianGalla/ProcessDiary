@@ -1,20 +1,23 @@
+using ProcessDiary.Services;
+
 namespace ProcessDiary.Presentation;
 
 /// <summary>Formats durations for display.</summary>
 public static class DurationFormatter
 {
-    /// <summary>Formats a duration as hours, minutes and seconds, for example <c>1 h 05 min</c>.</summary>
+    /// <summary>Formats a duration with localized units.</summary>
     /// <param name="duration">The duration to format.</param>
-    /// <returns>The formatted text.</returns>
-    public static string Format(TimeSpan duration)
+    /// <param name="strings">Resolves and culture-formats the localized duration patterns.</param>
+    /// <returns>The localized formatted text.</returns>
+    public static string Format(TimeSpan duration, ILocalizedStrings strings)
     {
         if (duration.TotalHours >= 1)
         {
-            return $"{(int)duration.TotalHours} h {duration.Minutes:00} min";
+            return strings.Get("Format_DurationHours", (int)duration.TotalHours, duration.Minutes);
         }
 
         return duration.TotalMinutes >= 1
-            ? $"{duration.Minutes} min {duration.Seconds:00} s"
-            : $"{Math.Max(0, duration.Seconds)} s";
+            ? strings.Get("Format_DurationMinutes", duration.Minutes, duration.Seconds)
+            : strings.Get("Format_DurationSeconds", Math.Max(0, duration.Seconds));
     }
 }

@@ -25,6 +25,11 @@ View your total duration per application:
 - Timeline and statistics views
 - Pause, resume, and delete recorded data at any time
 
+## Supported languages
+
+- English (United States)
+- German (Germany)
+
 ## Privacy
 
 ProcessDiary stores data locally only. It never logs keystrokes, captures passwords or clipboard contents, or runs in a hidden mode. Screenshot contents are never written to logs.

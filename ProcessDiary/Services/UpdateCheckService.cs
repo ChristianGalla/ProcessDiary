@@ -17,6 +17,7 @@ public sealed class UpdateCheckService
     private readonly IDiarySettingsProvider _settings;
     private readonly IPackageIdentityService _packageIdentity;
     private readonly IUiDispatcher _dispatcher;
+    private readonly ILocalizedStrings _strings;
     private readonly ILogger<UpdateCheckService> _logger;
 
     /// <summary>Initializes the update checker.</summary>
@@ -24,18 +25,21 @@ public sealed class UpdateCheckService
     /// <param name="settings">Provides the current update-check preference.</param>
     /// <param name="packageIdentity">Identifies whether the app has package identity.</param>
     /// <param name="dispatcher">Dispatches notification work to the UI thread.</param>
+    /// <param name="strings">Resolves localized update notification text.</param>
     /// <param name="logger">Logs update-check results and failures.</param>
     public UpdateCheckService(
         IGitHubClient gitHubClient,
         IDiarySettingsProvider settings,
         IPackageIdentityService packageIdentity,
         IUiDispatcher dispatcher,
+        ILocalizedStrings strings,
         ILogger<UpdateCheckService> logger)
     {
         _gitHubClient = gitHubClient;
         _settings = settings;
         _packageIdentity = packageIdentity;
         _dispatcher = dispatcher;
+        _strings = strings;
         _logger = logger;
     }
 
@@ -92,9 +96,9 @@ public sealed class UpdateCheckService
         try
         {
             new ToastContentBuilder()
-                .AddText("ProcessDiary update available", AdaptiveTextStyle.Title)
-                .AddText($"Version {latestVersion} is available. You are using version {currentVersion}.")
-                .AddButton("View release", ToastActivationType.Protocol, latestRelease.HtmlUrl)
+                .AddText(_strings.Get("Update_AvailableTitle"), AdaptiveTextStyle.Title)
+                .AddText(_strings.Get("Update_AvailableMessage", latestVersion, currentVersion))
+                .AddButton(_strings.Get("Update_ViewRelease"), ToastActivationType.Protocol, latestRelease.HtmlUrl)
                 .Show();
 
             _logger.LogInformation(

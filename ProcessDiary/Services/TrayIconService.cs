@@ -11,6 +11,7 @@ public sealed class TrayIconService : IDisposable
 {
     private readonly MainViewModel _viewModel;
     private readonly IShellWindowService _shell;
+    private readonly ILocalizedStrings _strings;
     private TaskbarIcon? _icon;
     private MenuFlyoutItem? _primaryItem;
     private string? _currentIconName;
@@ -18,19 +19,21 @@ public sealed class TrayIconService : IDisposable
     /// <summary>Initializes the service.</summary>
     /// <param name="viewModel">Provides the state and commands.</param>
     /// <param name="shell">Shows the main window.</param>
-    public TrayIconService(MainViewModel viewModel, IShellWindowService shell)
+    /// <param name="strings">Resolves localized tray text.</param>
+    public TrayIconService(MainViewModel viewModel, IShellWindowService shell, ILocalizedStrings strings)
     {
         _viewModel = viewModel;
         _shell = shell;
+        _strings = strings;
     }
 
     /// <summary>Creates the tray icon. Must be called on the UI thread.</summary>
     public void Initialize()
     {
-        var open = new MenuFlyoutItem { Text = "Open ProcessDiary", Command = new RelayCommand(_shell.Show) };
+        var open = new MenuFlyoutItem { Text = _strings.Get("Tray_Open"), Command = new RelayCommand(_shell.Show) };
         _primaryItem = new MenuFlyoutItem { Command = _viewModel.PrimaryActionCommand };
-        var capture = new MenuFlyoutItem { Text = "Take screenshot now", Command = _viewModel.CaptureNowCommand };
-        var exit = new MenuFlyoutItem { Text = "Exit", Command = _viewModel.ExitCommand };
+        var capture = new MenuFlyoutItem { Text = _strings.Get("Tray_Capture"), Command = _viewModel.CaptureNowCommand };
+        var exit = new MenuFlyoutItem { Text = _strings.Get("Tray_Exit"), Command = _viewModel.ExitCommand };
 
         var menu = new MenuFlyout();
         menu.Items.Add(open);
@@ -74,7 +77,7 @@ public sealed class TrayIconService : IDisposable
             return;
         }
 
-        _icon.ToolTipText = $"ProcessDiary – {_viewModel.StatusText}";
+        _icon.ToolTipText = _strings.Get("Tray_TooltipFormat", _viewModel.StatusText);
         var name = GetIconName(_viewModel.State);
         if (name != _currentIconName)
         {

@@ -60,6 +60,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddProcessDiaryInfrastructure();
         services.AddProcessDiaryApplication();
 
+        services.AddSingleton<ILocalizedStrings, LocalizedStrings>();
+        services.AddSingleton<Presentation.StatusPresentation>();
         services.AddSingleton<IUiDispatcher>(new UiDispatcher(queue));
         services.AddSingleton<IShellWindowService, ShellWindowService>();
         services.AddSingleton<INavigationService, NavigationService>();

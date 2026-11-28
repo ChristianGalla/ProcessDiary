@@ -67,12 +67,11 @@
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
-  <!-- Unpackaged publish omits the compiled XAML (.xbf), the resource index (.pri) and the icons loaded from disk at runtime. -->
+  <!-- Unpackaged publish omits the compiled XAML (.xbf) and the icons loaded from disk at runtime. The SDK publishes the PRI. -->
   <Target Name="IncludeXamlOutputInPublish" BeforeTargets="ComputeResolvedFilesToPublishList" Condition="'$(WindowsPackageType)' == 'None'">
     <ItemGroup>
       <XamlOutputFile Include="$(OutDir)**\*.xbf" />
       <ResolvedFileToPublish Include="@(XamlOutputFile)" RelativePath="%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
-      <ResolvedFileToPublish Include="$(OutDir)$(TargetName).pri" RelativePath="$(TargetName).pri" CopyToPublishDirectory="PreserveNewest" />
       <IconOutputFile Include="$(MSBuildProjectDirectory)\Assets\**\*.ico" />
       <ResolvedFileToPublish Include="@(IconOutputFile)" RelativePath="Assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>

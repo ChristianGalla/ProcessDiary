@@ -1,6 +1,8 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ProcessDiary.Application.Timeline;
 using ProcessDiary.Presentation;
+using ProcessDiary.Services;
 
 namespace ProcessDiary.ViewModels;
 
@@ -12,15 +14,22 @@ public sealed partial class TimelineSessionViewModel : ObservableObject
 
     /// <summary>Initializes the view model.</summary>
     /// <param name="entry">The timeline entry to show.</param>
-    public TimelineSessionViewModel(TimelineEntry entry)
+    /// <param name="strings">Resolves localized labels and culture-aware formats.</param>
+    public TimelineSessionViewModel(TimelineEntry entry, ILocalizedStrings strings)
     {
         Id = entry.Session.Id;
         ApplicationName = entry.Session.ProcessName;
         WindowTitle = entry.Session.WindowTitle;
-        var end = entry.Session.EndedAt is { } ended ? ended.ToString("HH:mm:ss") : "now";
-        TimeText = $"{entry.Session.StartedAt:d MMM HH:mm:ss} – {end}";
-        DurationText = DurationFormatter.Format(entry.Duration);
-        Screenshots = entry.Screenshots.Select(s => new TimelineScreenshotViewModel(s, entry)).ToList();
+        var culture = CultureInfo.CurrentUICulture;
+        var end = entry.Session.EndedAt is { } ended
+            ? ended.ToString("T", culture)
+            : strings.Get("Timeline_Now");
+        TimeText = strings.Get(
+            "Timeline_SessionRangeFormat",
+            entry.Session.StartedAt.ToString("g", culture),
+            end);
+        DurationText = DurationFormatter.Format(entry.Duration, strings);
+        Screenshots = entry.Screenshots.Select(s => new TimelineScreenshotViewModel(s, entry, strings)).ToList();
     }
 
     /// <summary>Gets the identifier of the session.</summary>

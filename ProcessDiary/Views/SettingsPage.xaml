@@ -7,21 +7,21 @@
 
     <ScrollViewer>
         <StackPanel Padding="24" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
-            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="Settings_Title" Style="{StaticResource TitleTextBlockStyle}" />
 
             <StackPanel Spacing="8">
-                <TextBlock Text="Screenshots" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_ScreenshotsHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox Header="Folder" Text="{x:Bind ViewModel.ScreenshotFolder, Mode=TwoWay}" />
-                    <Button Grid.Column="1" Content="Browse…" VerticalAlignment="Bottom" Command="{x:Bind ViewModel.BrowseCommand}" />
+                    <TextBox x:Uid="Settings_Folder" Text="{x:Bind ViewModel.ScreenshotFolder, Mode=TwoWay}" />
+                    <Button x:Uid="Settings_Browse" Grid.Column="1" VerticalAlignment="Bottom" Command="{x:Bind ViewModel.BrowseCommand}" />
                 </Grid>
                 <TextBlock Text="{x:Bind ViewModel.ScreenshotFolderError, Mode=OneWay}" Visibility="{x:Bind ViewModel.ScreenshotFolderErrorVisibility, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                 <NumberBox
-                    Header="Take a screenshot every (seconds)"
+                    x:Uid="Settings_Interval"
                     Minimum="5"
                     SpinButtonPlacementMode="Inline"
                     SmallChange="5"
@@ -29,38 +29,38 @@
                     Value="{x:Bind ViewModel.IntervalSeconds, Mode=TwoWay}" />
                 <TextBlock Text="{x:Bind ViewModel.CaptureIntervalError, Mode=OneWay}" Visibility="{x:Bind ViewModel.CaptureIntervalErrorVisibility, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                 <ComboBox
-                    Header="Capture"
+                    x:Uid="Settings_Capture"
                     DisplayMemberPath="Label"
                     ItemsSource="{x:Bind ViewModel.Modes}"
                     SelectedItem="{x:Bind ViewModel.SelectedMode, Mode=TwoWay}" />
                 <CheckBox
-                    Content="Take a screenshot when the active application changes"
+                    x:Uid="Settings_CaptureOnActivityChange"
                     IsChecked="{x:Bind ViewModel.CaptureOnActivityChange, Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel Spacing="8">
-                <TextBlock Text="Recording indicator" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_IndicatorHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <ToggleSwitch
-                    Header="Show the capture border around the active window or screen"
+                    x:Uid="Settings_CaptureBorder"
                     IsOn="{x:Bind ViewModel.ShowCaptureBorder, Mode=TwoWay}" />
                 <ToggleSwitch
-                    Header="Show recording overlay"
+                    x:Uid="Settings_Overlay"
                     IsOn="{x:Bind ViewModel.ShowRecordingOverlay, Mode=TwoWay}" />
                 <ComboBox
-                    Header="Corner"
+                    x:Uid="Settings_Corner"
                     DisplayMemberPath="Label"
                     ItemsSource="{x:Bind ViewModel.OverlayCorners}"
                     IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedOverlayCorner, Mode=TwoWay}" />
                 <NumberBox
-                    Header="Horizontal margin (pixels)"
+                    x:Uid="Settings_HorizontalMargin"
                     Minimum="0"
                     SpinButtonPlacementMode="Inline"
                     IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
                     Value="{x:Bind ViewModel.OverlayHorizontalMargin, Mode=TwoWay}" />
                 <TextBlock Text="{x:Bind ViewModel.OverlayHorizontalMarginError, Mode=OneWay}" Visibility="{x:Bind ViewModel.OverlayHorizontalMarginErrorVisibility, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                 <NumberBox
-                    Header="Vertical margin (pixels)"
+                    x:Uid="Settings_VerticalMargin"
                     Minimum="0"
                     SpinButtonPlacementMode="Inline"
                     IsEnabled="{x:Bind ViewModel.ShowRecordingOverlay, Mode=OneWay}"
@@ -69,12 +69,12 @@
             </StackPanel>
 
             <StackPanel Spacing="8">
-                <TextBlock Text="Retention" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_RetentionHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <ToggleSwitch
-                    Header="Delete old data automatically"
+                    x:Uid="Settings_RetentionEnabled"
                     IsOn="{x:Bind ViewModel.RetentionEnabled, Mode=TwoWay}" />
                 <NumberBox
-                    Header="Keep data for (days)"
+                    x:Uid="Settings_RetentionDays"
                     Minimum="1"
                     SpinButtonPlacementMode="Inline"
                     IsEnabled="{x:Bind ViewModel.RetentionEnabled, Mode=OneWay}"
@@ -83,33 +83,29 @@
             </StackPanel>
 
             <StackPanel Spacing="8">
-                <TextBlock Text="Startup" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_StartupHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <ToggleSwitch
-                    Header="Start ProcessDiary when I sign in"
+                    x:Uid="Settings_StartAutomatically"
                     IsOn="{x:Bind ViewModel.StartAutomatically, Mode=TwoWay}"
                     IsEnabled="{x:Bind ViewModel.CanChangeStartup, Mode=OneWay}" />
                 <ToggleSwitch
-                    Header="Start in the background"
-                    IsOn="{x:Bind ViewModel.StartInBackground, Mode=TwoWay}"
-                    OffContent="Show the main window"
-                    OnContent="Keep the main window hidden; use the tray icon to open it" />
+                    x:Uid="Settings_StartInBackground"
+                    IsOn="{x:Bind ViewModel.StartInBackground, Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel x:Name="UpdatesSettingsPanel" Spacing="8">
-                <TextBlock Text="Updates" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_UpdatesHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <ToggleSwitch
-                    Header="Check for updates at startup"
-                    IsOn="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}"
-                    OffContent="Do not contact GitHub"
-                    OnContent="Check GitHub for newer releases" />
+                    x:Uid="Settings_CheckForUpdates"
+                    IsOn="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}" />
             </StackPanel>
 
             <StackPanel Spacing="8">
-                <TextBlock Text="Privacy" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock x:Uid="Settings_PrivacyHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <TextBlock
-                    TextWrapping="Wrap"
-                    Text="Everything ProcessDiary records stays on this computer. Update checks contact GitHub only for release information; diary data is never transmitted." />
-                <Button Content="Delete all data…" Command="{x:Bind ViewModel.DeleteAllCommand}" />
+                    x:Uid="Settings_PrivacyText"
+                    TextWrapping="Wrap" />
+                <Button x:Uid="Settings_DeleteAll" Command="{x:Bind ViewModel.DeleteAllCommand}" />
                 <TextBlock Text="{x:Bind ViewModel.DeleteMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.DeleteMessageVisibility, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.DeleteError, Mode=OneWay}" Visibility="{x:Bind ViewModel.DeleteErrorVisibility, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
             </StackPanel>

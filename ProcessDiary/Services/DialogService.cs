@@ -6,10 +6,16 @@ namespace ProcessDiary.Services;
 public sealed class DialogService : IDialogService
 {
     private readonly IShellWindowService _shell;
+    private readonly ILocalizedStrings _strings;
 
     /// <summary>Initializes the service.</summary>
     /// <param name="shell">Provides the XAML root of the main window.</param>
-    public DialogService(IShellWindowService shell) => _shell = shell;
+    /// <param name="strings">Resolves localized standard dialog buttons.</param>
+    public DialogService(IShellWindowService shell, ILocalizedStrings strings)
+    {
+        _shell = shell;
+        _strings = strings;
+    }
 
     /// <inheritdoc />
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
@@ -24,7 +30,7 @@ public sealed class DialogService : IDialogService
             Title = title,
             Content = message,
             PrimaryButtonText = confirmText,
-            CloseButtonText = "Cancel",
+            CloseButtonText = _strings.Get("Dialog_Cancel"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = root
         };
@@ -44,7 +50,7 @@ public sealed class DialogService : IDialogService
         {
             Title = title,
             Content = message,
-            CloseButtonText = "OK",
+            CloseButtonText = _strings.Get("Dialog_Ok"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = root
         };

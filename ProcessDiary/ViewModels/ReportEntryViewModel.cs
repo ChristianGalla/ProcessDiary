@@ -8,12 +8,13 @@ public sealed class ReportEntryViewModel
 {
     /// <summary>Initializes the row.</summary>
     /// <param name="entry">The report entry to show.</param>
-    public ReportEntryViewModel(ReportEntry entry)
+    /// <param name="strings">Resolves localized duration and percentage formats.</param>
+    public ReportEntryViewModel(ReportEntry entry, Services.ILocalizedStrings strings)
     {
         Name = entry.DisplayName;
-        DurationText = DurationFormatter.Format(entry.Duration);
+        DurationText = DurationFormatter.Format(entry.Duration, strings);
         Percentage = entry.Percentage;
-        PercentageText = $"{entry.Percentage:0.#} %";
+        PercentageText = strings.Get("Statistics_PercentageFormat", entry.Percentage);
     }
 
     /// <summary>Gets the application or category name.</summary>

@@ -2,6 +2,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using ProcessDiary.Domain.Abstractions;
+using ProcessDiary.Services;
 using ProcessDiary.ViewModels;
 using WinRT.Interop;
 
@@ -26,16 +27,19 @@ public sealed partial class RecordingOverlayWindow : Window
     /// <param name="protection">Excludes the overlay from screen capture.</param>
     /// <param name="styler">Shapes and places the overlay as a dot in the screen corner.</param>
     /// <param name="settings">Provides the current overlay position settings.</param>
+    /// <param name="strings">Resolves the localized window title.</param>
     public RecordingOverlayWindow(
         MainViewModel viewModel,
         IWindowCaptureProtection protection,
         IIndicatorWindowStyler styler,
-        IDiarySettingsStore settings)
+        IDiarySettingsStore settings,
+        ILocalizedStrings strings)
     {
         ViewModel = viewModel;
         _styler = styler;
         _settings = settings;
         InitializeComponent();
+        Title = strings.Get("Status_OverlayWindowTitle");
 
         var presenter = OverlappedPresenter.Create();
         presenter.IsAlwaysOnTop = true;

@@ -7,12 +7,14 @@ using System.Text.Json;
 using Microsoft.UI.Xaml.Controls;
 using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Models;
+using ProcessDiary.Services;
 
 namespace ProcessDiary.Views;
 
 /// <summary>Shows information about ProcessDiary.</summary>
 public sealed partial class AboutPage : Page
 {
+    private readonly ILocalizedStrings _strings;
     private string? _license;
     private IReadOnlyList<ThirdPartyLicenseEntry>? _thirdPartyLicenses;
 
@@ -26,7 +28,7 @@ public sealed partial class AboutPage : Page
                 string path = Path.Combine(AppContext.BaseDirectory, "LICENSE.txt");
                 _license = File.Exists(path)
                     ? File.ReadAllText(path)
-                    : "The ProcessDiary license file is not available.";
+                    : _strings.Get("About_LicenseUnavailable");
             }
 
             return _license;
@@ -74,15 +76,23 @@ public sealed partial class AboutPage : Page
     }
 
     /// <summary>Initializes the page.</summary>
-    public AboutPage(IPackageIdentityService packageIdentity)
+    /// <param name="packageIdentity">Identifies whether the app is packaged.</param>
+    /// <param name="strings">Resolves localized About-page text.</param>
+    public AboutPage(IPackageIdentityService packageIdentity, ILocalizedStrings strings)
     {
+        _strings = strings;
         string? version = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         InitializeComponent();
-        VersionTextBlock.Text = $"Version {version?.Split('+')[0] ?? "unknown"}";
-        PackagingTextBlock.Text = $"Packaging: {(packageIdentity.IsPackaged ? "Packaged (MSIX)" : "Unpackaged")}";
-        RuntimeTextBlock.Text = $"Runtime: {RuntimeInformation.FrameworkDescription}, " +
-            (IsSelfContained() ? "self-contained" : "framework-dependent");
+        string displayVersion = version?.Split('+')[0] ?? _strings.Get("About_VersionUnknown");
+        VersionTextBlock.Text = _strings.Get("About_VersionFormat", displayVersion);
+        PackagingTextBlock.Text = _strings.Get(
+            "About_PackagingFormat",
+            _strings.Get(packageIdentity.IsPackaged ? "About_Packaged" : "About_Unpackaged"));
+        RuntimeTextBlock.Text = _strings.Get(
+            "About_RuntimeFormat",
+            RuntimeInformation.FrameworkDescription,
+            _strings.Get(IsSelfContained() ? "About_SelfContained" : "About_FrameworkDependent"));
     }
 
     private async void LicenseFileButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)

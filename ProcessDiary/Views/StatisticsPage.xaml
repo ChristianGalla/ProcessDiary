@@ -18,13 +18,11 @@
             <local:FilterBar Filter="{x:Bind ViewModel.Filter}" />
             <!-- Hidden until categories can be assigned in the UI; restore Visibility once implemented. -->
             <ToggleSwitch
+                x:Uid="Statistics_GroupBy"
                 Visibility="Collapsed"
-                Header="Group by"
-                OnContent="Category"
-                OffContent="Application"
                 IsOn="{x:Bind ViewModel.GroupByCategory, Mode=TwoWay}" />
             <Button
-                Content="Show"
+                x:Uid="Statistics_Show"
                 VerticalAlignment="Bottom"
                 Command="{x:Bind ViewModel.LoadCommand}"
                 Style="{StaticResource AccentButtonStyle}" />

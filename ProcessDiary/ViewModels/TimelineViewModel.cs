@@ -16,6 +16,7 @@ public sealed partial class TimelineViewModel : ObservableObject
     private readonly IDataManagementService _data;
     private readonly IDialogService _dialogs;
     private readonly IFileLauncherService _launcher;
+    private readonly ILocalizedStrings _strings;
     private readonly ILogger<TimelineViewModel> _logger;
 
     [ObservableProperty]
@@ -46,24 +47,28 @@ public sealed partial class TimelineViewModel : ObservableObject
     /// <param name="data">Deletes sessions and screenshots.</param>
     /// <param name="dialogs">Asks for confirmation before deleting.</param>
     /// <param name="launcher">Opens screenshot files and their location.</param>
+    /// <param name="strings">Resolves localized messages and formats.</param>
     /// <param name="logger">The logger.</param>
     public TimelineViewModel(
         ITimelineService timeline,
         IDataManagementService data,
         IDialogService dialogs,
         IFileLauncherService launcher,
+        ILocalizedStrings strings,
         ILogger<TimelineViewModel> logger)
     {
         _timeline = timeline;
         _data = data;
         _dialogs = dialogs;
         _launcher = launcher;
+        _strings = strings;
         _logger = logger;
+        Filter = new(strings);
         Sessions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
     }
 
     /// <summary>Gets the period selection.</summary>
-    public FilterViewModel Filter { get; } = new();
+    public FilterViewModel Filter { get; }
 
     /// <summary>Gets the sessions of the chosen period, newest first.</summary>
     public ObservableCollection<TimelineSessionViewModel> Sessions { get; } = [];
@@ -89,7 +94,7 @@ public sealed partial class TimelineViewModel : ObservableObject
             PreviewScreenshot = null;
             foreach (var entry in timeline.Entries)
             {
-                Sessions.Add(new TimelineSessionViewModel(entry));
+                Sessions.Add(new TimelineSessionViewModel(entry, _strings));
             }
 
             HasLoaded = true;
@@ -97,7 +102,7 @@ public sealed partial class TimelineViewModel : ObservableObject
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Timeline could not be loaded");
-            Message = "The timeline could not be loaded.";
+            Message = _strings.Get("Timeline_LoadError");
         }
         finally
         {
@@ -114,9 +119,9 @@ public sealed partial class TimelineViewModel : ObservableObject
         }
 
         var confirmed = await _dialogs.ConfirmAsync(
-            "Delete this screenshot?",
-            "The screenshot will be deleted permanently.",
-            "Delete");
+            _strings.Get("Timeline_DeleteScreenshotTitle"),
+            _strings.Get("Timeline_DeleteScreenshotMessage"),
+            _strings.Get("Timeline_DeleteConfirm"));
         if (!confirmed)
         {
             return;
@@ -126,12 +131,12 @@ public sealed partial class TimelineViewModel : ObservableObject
         try
         {
             await _data.DeleteScreenshotsAsync([shot.Screenshot], CancellationToken.None);
-            result = "The screenshot was deleted.";
+            result = _strings.Get("Timeline_DeleteScreenshotSuccess");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Screenshot could not be deleted");
-            result = "The screenshot could not be deleted.";
+            result = _strings.Get("Timeline_DeleteScreenshotError");
         }
 
         await LoadAsync();
@@ -146,7 +151,7 @@ public sealed partial class TimelineViewModel : ObservableObject
     {
         if (PreviewScreenshot is { } shot && !_launcher.OpenFile(shot.Screenshot.FilePath))
         {
-            Message = "The image could not be opened.";
+            Message = _strings.Get("Timeline_OpenImageError");
         }
     }
 
@@ -155,7 +160,7 @@ public sealed partial class TimelineViewModel : ObservableObject
     {
         if (PreviewScreenshot is { } shot && !_launcher.ShowInFolder(shot.Screenshot.FilePath))
         {
-            Message = "The image location could not be opened.";
+            Message = _strings.Get("Timeline_OpenLocationError");
         }
     }
 
@@ -172,14 +177,14 @@ public sealed partial class TimelineViewModel : ObservableObject
 
         if (sessions.Count == 0 && screenshots.Count == 0)
         {
-            Message = "Select sessions or screenshots to delete.";
+            Message = _strings.Get("Timeline_SelectItemsPrompt");
             return;
         }
 
         var confirmed = await _dialogs.ConfirmAsync(
-            "Delete selected items?",
-            $"{sessions.Count} sessions (with their screenshots) and {screenshots.Count} single screenshots will be deleted permanently.",
-            "Delete");
+            _strings.Get("Timeline_DeleteSelectedTitle"),
+            _strings.Get("Timeline_DeleteSelectedMessage", sessions.Count, screenshots.Count),
+            _strings.Get("Timeline_DeleteConfirm"));
         if (!confirmed)
         {
             return;
@@ -190,12 +195,12 @@ public sealed partial class TimelineViewModel : ObservableObject
         {
             await _data.DeleteScreenshotsAsync(screenshots, CancellationToken.None);
             await _data.DeleteSessionsAsync(sessions.Select(s => s.Id).ToList(), CancellationToken.None);
-            result = "The selected items were deleted.";
+            result = _strings.Get("Timeline_DeleteSelectedSuccess");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Selected items could not be deleted");
-            result = "Some items could not be deleted.";
+            result = _strings.Get("Timeline_DeleteSelectedError");
         }
 
         await LoadAsync();

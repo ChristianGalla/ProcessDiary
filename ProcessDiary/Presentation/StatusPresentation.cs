@@ -1,27 +1,33 @@
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using ProcessDiary.Domain;
+using ProcessDiary.Services;
 using Windows.UI;
 
 namespace ProcessDiary.Presentation;
 
-/// <summary>Maps a recording state to the text and colors shown by every recording indicator.</summary>
-public static class StatusPresentation
+/// <summary>Maps a recording state to localized text and colors for recording indicators.</summary>
+public sealed class StatusPresentation
 {
     private static readonly SolidColorBrush RecordingBrush = new(Color.FromArgb(255, 209, 52, 56));
     private static readonly SolidColorBrush PausedBrush = new(Color.FromArgb(255, 247, 181, 0));
     private static readonly SolidColorBrush DisabledBrush = new(Colors.Gray);
     private static readonly SolidColorBrush ErrorBrush = new(Color.FromArgb(255, 142, 0, 0));
+    private readonly ILocalizedStrings _strings;
 
-    /// <summary>Gets the text that describes a state.</summary>
+    /// <summary>Initializes the presenter.</summary>
+    /// <param name="strings">Resolves localized status labels.</param>
+    public StatusPresentation(ILocalizedStrings strings) => _strings = strings;
+
+    /// <summary>Gets the localized text that describes a state.</summary>
     /// <param name="state">The recording state.</param>
-    /// <returns>A short, user-friendly description.</returns>
-    public static string GetText(RecordingState state) => state switch
+    /// <returns>A localized, user-friendly description.</returns>
+    public string GetText(RecordingState state) => state switch
     {
-        RecordingState.Recording => "Recording",
-        RecordingState.Paused => "Paused",
-        RecordingState.Disabled => "Not recording",
-        RecordingState.Error => "Recording stopped because of an error",
+        RecordingState.Recording => _strings.Get("Status_Recording"),
+        RecordingState.Paused => _strings.Get("Status_Paused"),
+        RecordingState.Disabled => _strings.Get("Status_Disabled"),
+        RecordingState.Error => _strings.Get("Status_Error"),
         _ => string.Empty
     };
 
@@ -36,14 +42,14 @@ public static class StatusPresentation
         _ => DisabledBrush
     };
 
-    /// <summary>Gets the label of the command that changes the state.</summary>
+    /// <summary>Gets the localized label of the command that changes the state.</summary>
     /// <param name="state">The recording state.</param>
-    /// <returns>The text of the primary recording action.</returns>
-    public static string GetActionText(RecordingState state) => state switch
+    /// <returns>The localized primary recording action.</returns>
+    public string GetActionText(RecordingState state) => state switch
     {
-        RecordingState.Recording => "Pause recording",
-        RecordingState.Paused => "Resume recording",
-        RecordingState.Error => "Try again",
-        _ => "Start recording"
+        RecordingState.Recording => _strings.Get("Status_PauseAction"),
+        RecordingState.Paused => _strings.Get("Status_ResumeAction"),
+        RecordingState.Error => _strings.Get("Status_RetryAction"),
+        _ => _strings.Get("Status_StartAction")
     };
 }

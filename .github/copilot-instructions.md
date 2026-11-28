@@ -1,40 +1,27 @@
 # ProcessDiary - GitHub Copilot Instructions
 
-ProcessDiary is a Windows 11 desktop app that builds a visual diary of computer activity (screenshots plus foreground application sessions). It is a transparent journaling tool, not a surveillance tool.
+## Documentation
 
-## Core Principles
-
-- User-controlled, privacy-first, local-first
-- Recording status always visible; never invisible
-- No hidden background monitoring
-- No network transmission by default
+- Read `README.md` before making changes to understand the product and the documented developer workflow.
+- Keep this file limited to instructions that are relevant only to AI agents.
+- Put shared project, product, architecture, setup, and developer information in `README.md`; remove duplicate information from this file rather than maintaining it in both places.
 
 ## Privacy Rules
 
-Never implement: keystroke logging, password capture, clipboard surveillance, hidden recording modes, undocumented telemetry.  
-Always: store data locally, show recording state, allow pausing and deleting data.  
-If a feature could be privacy-invasive, favor user control and transparency.  
+If a feature could weaken the privacy guarantees documented in `README.md`, favor user control and transparency.  
 Do not implement cloud features unless explicitly requested.
 
 ## Technology
 
-- Windows 11 only, WinUI 3, Windows App SDK, MSIX
-- Target framework: match the solution (currently .NET 8)
-- Preferred: CommunityToolkit.Mvvm, CommunityToolkit.WinUI, Microsoft.Extensions.Hosting/DependencyInjection/Logging, SQLite (EF Core or Dapper)
-- Avoid unnecessary dependencies
+Follow the technology and target framework documented in `README.md` and the solution. Avoid unnecessary dependencies.
 
 ## Architecture
 
-Clean architecture with layers:
-
-- UI: WinUI 3 views and view models. No business logic in code-behind.
-- Application: use cases, services, commands, DTOs.
-- Domain: entities, business rules, interfaces. Must not reference WinUI.
-- Infrastructure: SQLite, Windows APIs, screenshot capture, process detection, file system.
-
-Keep Win32 code isolated. Platform-specific services sit behind interfaces. ViewModels never couple to Windows capture APIs.
+Keep business logic out of code-behind, and keep ViewModels independent of platform capture APIs.
 
 ## Coding Guidelines
+
+Follow the architecture documented in `README.md` while applying these constraints.
 
 Prefer: async/await, dependency injection, immutable DTOs, cancellation tokens, nullable reference types.  
 Avoid: static service classes, service locators, blocking calls, async void (except UI events).
@@ -46,8 +33,7 @@ Avoid: static service classes, service locators, blocking calls, async void (exc
 
 ## Logging
 
-Use Microsoft.Extensions.Logging with NLog.  
-Do not log screenshot contents or sensitive user data.
+Never emit sensitive user data to logs.
 
 ## User Experience
 

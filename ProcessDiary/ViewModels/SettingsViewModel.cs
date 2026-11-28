@@ -12,25 +12,12 @@ namespace ProcessDiary.ViewModels;
 /// <summary>Edits the settings and offers the privacy actions.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
-    private static readonly IReadOnlyList<CaptureModeOption> AllModes =
-    [
-        new(CaptureMode.ActiveWindow, "Active window"),
-        new(CaptureMode.WholeDesktop, "Whole desktop")
-    ];
-
-    private static readonly IReadOnlyList<OverlayCornerOption> AllOverlayCorners =
-    [
-        new(OverlayCorner.TopLeft, "Top left"),
-        new(OverlayCorner.TopRight, "Top right"),
-        new(OverlayCorner.BottomLeft, "Bottom left"),
-        new(OverlayCorner.BottomRight, "Bottom right")
-    ];
-
     private readonly IDiarySettingsStore _store;
     private readonly IDataManagementService _data;
     private readonly IFolderPickerService _folderPicker;
     private readonly IDialogService _dialogs;
     private readonly IStartupRegistrationService _startupRegistration;
+    private readonly ILocalizedStrings _strings;
     private readonly ILogger<SettingsViewModel> _logger;
     private readonly SemaphoreSlim _saveGate = new(1, 1);
     private bool _loading;
@@ -42,7 +29,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial double IntervalSeconds { get; set; }
 
     [ObservableProperty]
-    public partial CaptureModeOption SelectedMode { get; set; } = AllModes[0];
+    public partial CaptureModeOption SelectedMode { get; set; } = null!;
 
     [ObservableProperty]
     public partial bool CaptureOnActivityChange { get; set; }
@@ -53,7 +40,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowCaptureBorder { get; set; } = true;
 
-    private OverlayCornerOption _selectedOverlayCorner = AllOverlayCorners[1];
+    private OverlayCornerOption _selectedOverlayCorner = null!;
     private double _overlayHorizontalMargin = 16;
     private double _overlayVerticalMargin = 30;
 
@@ -183,6 +170,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <param name="folderPicker">Lets the user choose the screenshot folder.</param>
     /// <param name="dialogs">Asks for confirmation before deleting.</param>
     /// <param name="startupRegistration">Registers automatic startup for the current user.</param>
+    /// <param name="strings">Resolves localized options and messages.</param>
     /// <param name="logger">The logger.</param>
     public SettingsViewModel(
         IDiarySettingsStore store,
@@ -190,6 +178,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         IFolderPickerService folderPicker,
         IDialogService dialogs,
         IStartupRegistrationService startupRegistration,
+        ILocalizedStrings strings,
         ILogger<SettingsViewModel> logger)
     {
         _store = store;
@@ -197,16 +186,31 @@ public sealed partial class SettingsViewModel : ObservableObject
         _folderPicker = folderPicker;
         _dialogs = dialogs;
         _startupRegistration = startupRegistration;
+        _strings = strings;
         _logger = logger;
+        Modes =
+        [
+            new(CaptureMode.ActiveWindow, strings.Get("Settings_ModeActiveWindow")),
+            new(CaptureMode.WholeDesktop, strings.Get("Settings_ModeWholeDesktop"))
+        ];
+        OverlayCorners =
+        [
+            new(OverlayCorner.TopLeft, strings.Get("Settings_CornerTopLeft")),
+            new(OverlayCorner.TopRight, strings.Get("Settings_CornerTopRight")),
+            new(OverlayCorner.BottomLeft, strings.Get("Settings_CornerBottomLeft")),
+            new(OverlayCorner.BottomRight, strings.Get("Settings_CornerBottomRight"))
+        ];
+        SelectedMode = Modes[0];
+        _selectedOverlayCorner = OverlayCorners[1];
         _startupRegistration.PropertyChanged += OnStartupRegistrationChanged;
         Reload();
     }
 
     /// <summary>Gets the selectable capture modes.</summary>
-    public IReadOnlyList<CaptureModeOption> Modes => AllModes;
+    public IReadOnlyList<CaptureModeOption> Modes { get; }
 
     /// <summary>Gets the selectable overlay corners.</summary>
-    public IReadOnlyList<OverlayCornerOption> OverlayCorners => AllOverlayCorners;
+    public IReadOnlyList<OverlayCornerOption> OverlayCorners { get; }
 
     /// <summary>Shows the stored settings.</summary>
     public void Reload()
@@ -217,11 +221,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             ScreenshotFolder = current.ScreenshotFolder;
             IntervalSeconds = current.CaptureInterval.TotalSeconds;
-            SelectedMode = AllModes.First(m => m.Mode == current.CaptureMode);
+            SelectedMode = Modes.First(m => m.Mode == current.CaptureMode);
             CaptureOnActivityChange = current.CaptureOnActivityChange;
             ShowRecordingOverlay = current.ShowRecordingOverlay;
             ShowCaptureBorder = current.ShowCaptureBorder;
-            SelectedOverlayCorner = AllOverlayCorners.First(c => c.Corner == current.OverlayCorner);
+            SelectedOverlayCorner = OverlayCorners.First(c => c.Corner == current.OverlayCorner);
             OverlayHorizontalMargin = current.OverlayHorizontalMargin;
             OverlayVerticalMargin = current.OverlayVerticalMargin;
             RetentionEnabled = current.RetentionDays is not null;
@@ -326,31 +330,31 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         if (!Path.IsPathRooted(ScreenshotFolder))
         {
-            ScreenshotFolderError = "Choose a full folder path for the screenshots.";
+            ScreenshotFolderError = _strings.Get("Settings_PathError");
             return;
         }
 
         if (double.IsNaN(IntervalSeconds) || IntervalSeconds < 5)
         {
-            CaptureIntervalError = "The screenshot interval must be at least 5 seconds.";
+            CaptureIntervalError = _strings.Get("Settings_IntervalError");
             return;
         }
 
         if (RetentionEnabled && (double.IsNaN(RetentionDays) || RetentionDays < 1))
         {
-            RetentionDaysError = "Keep data for at least 1 day.";
+            RetentionDaysError = _strings.Get("Settings_RetentionError");
             return;
         }
 
         if (!double.IsFinite(OverlayHorizontalMargin) || OverlayHorizontalMargin < 0)
         {
-            OverlayHorizontalMarginError = "The horizontal margin cannot be negative.";
+            OverlayHorizontalMarginError = _strings.Get("Settings_HorizontalMarginError");
             return;
         }
 
         if (!double.IsFinite(OverlayVerticalMargin) || OverlayVerticalMargin < 0)
         {
-            OverlayVerticalMarginError = "The vertical margin cannot be negative.";
+            OverlayVerticalMarginError = _strings.Get("Settings_VerticalMarginError");
             return;
         }
 
@@ -389,8 +393,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             _logger.LogError(ex, "Settings could not be saved");
             await _dialogs.ShowErrorAsync(
-                "Settings could not be saved",
-                "The settings could not be saved. Please try again.");
+                _strings.Get("Settings_SaveErrorTitle"),
+                _strings.Get("Settings_SaveErrorMessage"));
         }
     }
 
@@ -398,9 +402,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     private async Task DeleteAllAsync()
     {
         var confirmed = await _dialogs.ConfirmAsync(
-            "Delete all data?",
-            "All sessions and screenshots, including the image files, will be deleted permanently.",
-            "Delete everything");
+            _strings.Get("Settings_DeleteTitle"),
+            _strings.Get("Settings_DeleteMessage"),
+            _strings.Get("Settings_DeleteConfirm"));
         DeleteMessage = null;
         DeleteError = null;
         if (!confirmed)
@@ -411,12 +415,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         try
         {
             await _data.DeleteAllAsync(CancellationToken.None);
-            DeleteMessage = "All data was deleted.";
+            DeleteMessage = _strings.Get("Settings_DeleteSuccess");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Data could not be deleted");
-            DeleteError = "Some data could not be deleted.";
+            DeleteError = _strings.Get("Settings_DeleteError");
         }
     }
 }

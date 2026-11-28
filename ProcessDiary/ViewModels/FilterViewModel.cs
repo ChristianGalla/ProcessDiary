@@ -1,25 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using ProcessDiary.Domain.Reports;
+using ProcessDiary.Services;
 
 namespace ProcessDiary.ViewModels;
 
-/// <summary>Lets the user choose the period shown by the timeline and the statistics.</summary>
+/// <summary>Lets the user choose the localized period shown by the timeline and statistics.</summary>
 public sealed partial class FilterViewModel : ObservableObject
 {
-    private static readonly IReadOnlyList<FilterOption> AllOptions =
-    [
-        new(ReportFilterKind.Last24Hours, "Last 24 hours"),
-        new(ReportFilterKind.Day, "Day"),
-        new(ReportFilterKind.Week, "Week"),
-        new(ReportFilterKind.SinceStartOfRecording, "Since the first recording"),
-        new(ReportFilterKind.SinceStartOfProcessDiaryRecording, "Since this recording started"),
-        new(ReportFilterKind.Between, "Between two dates")
-    ];
+    private readonly ILocalizedStrings _strings;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowDate))]
     [NotifyPropertyChangedFor(nameof(ShowRange))]
-    public partial FilterOption SelectedOption { get; set; } = AllOptions[0];
+    public partial FilterOption SelectedOption { get; set; }
 
     [ObservableProperty]
     public partial DateTimeOffset? SelectedDate { get; set; } = DateTimeOffset.Now.Date;
@@ -36,8 +29,25 @@ public sealed partial class FilterViewModel : ObservableObject
     [ObservableProperty]
     public partial TimeSpan ToTime { get; set; } = new(23, 59, 0);
 
+    /// <summary>Initializes a localized period filter.</summary>
+    /// <param name="strings">Resolves filter labels and validation messages.</param>
+    public FilterViewModel(ILocalizedStrings strings)
+    {
+        _strings = strings;
+        Options =
+        [
+            new(ReportFilterKind.Last24Hours, strings.Get("Filter_Last24Hours")),
+            new(ReportFilterKind.Day, strings.Get("Filter_Day")),
+            new(ReportFilterKind.Week, strings.Get("Filter_Week")),
+            new(ReportFilterKind.SinceStartOfRecording, strings.Get("Filter_SinceRecordingStart")),
+            new(ReportFilterKind.SinceStartOfProcessDiaryRecording, strings.Get("Filter_SinceSessionStart")),
+            new(ReportFilterKind.Between, strings.Get("Filter_Between"))
+        ];
+        SelectedOption = Options[0];
+    }
+
     /// <summary>Gets the selectable periods.</summary>
-    public IReadOnlyList<FilterOption> Options => AllOptions;
+    public IReadOnlyList<FilterOption> Options { get; }
 
     /// <summary>Gets a value indicating whether a single date must be chosen.</summary>
     public bool ShowDate => SelectedOption.Kind is ReportFilterKind.Day or ReportFilterKind.Week;
@@ -60,7 +70,7 @@ public sealed partial class FilterViewModel : ObservableObject
             case ReportFilterKind.Week:
                 if (SelectedDate is not { } date)
                 {
-                    error = "Choose a date.";
+                    error = _strings.Get("Filter_DateRequired");
                     return false;
                 }
 
@@ -71,7 +81,7 @@ public sealed partial class FilterViewModel : ObservableObject
             case ReportFilterKind.Between:
                 if (FromDate is not { } from || ToDate is not { } to)
                 {
-                    error = "Choose a start and an end.";
+                    error = _strings.Get("Filter_RangeRequired");
                     return false;
                 }
 
@@ -79,7 +89,7 @@ public sealed partial class FilterViewModel : ObservableObject
                 var end = ToLocal(to, ToTime);
                 if (end < start)
                 {
-                    error = "The end must not be before the start.";
+                    error = _strings.Get("Filter_RangeReversed");
                     return false;
                 }
 
