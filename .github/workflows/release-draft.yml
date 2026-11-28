@@ -65,6 +65,7 @@ jobs:
           /p:WindowsPackageType=None
           /p:EnableMsixTooling=false
           /p:PublishProfile=
+          /p:Version=${{ inputs.version }}.0
           /p:PublishDir="${{ github.workspace }}\artifacts\publish\"
 
       - name: Build MSI

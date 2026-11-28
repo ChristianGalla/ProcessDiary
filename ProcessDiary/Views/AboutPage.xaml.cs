@@ -5,8 +5,8 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.UI.Xaml.Controls;
+using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Models;
-using Windows.ApplicationModel;
 
 namespace ProcessDiary.Views;
 
@@ -74,13 +74,13 @@ public sealed partial class AboutPage : Page
     }
 
     /// <summary>Initializes the page.</summary>
-    public AboutPage()
+    public AboutPage(IPackageIdentityService packageIdentity)
     {
         string? version = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         InitializeComponent();
         VersionTextBlock.Text = $"Version {version?.Split('+')[0] ?? "unknown"}";
-        PackagingTextBlock.Text = $"Packaging: {(IsPackaged() ? "Packaged (MSIX)" : "Unpackaged")}";
+        PackagingTextBlock.Text = $"Packaging: {(packageIdentity.IsPackaged ? "Packaged (MSIX)" : "Unpackaged")}";
         RuntimeTextBlock.Text = $"Runtime: {RuntimeInformation.FrameworkDescription}, " +
             (IsSelfContained() ? "self-contained" : "framework-dependent");
     }
@@ -94,20 +94,7 @@ public sealed partial class AboutPage : Page
         }
     }
 
-    private static bool IsPackaged()
-    {
-        try
-        {
-            _ = Package.Current.Id;
-            return true;
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
-        }
-    }
-
-    // A self-contained app ships its own copy of the runtime next to the executable.
+    // A self-contained app ships
     private static bool IsSelfContained() =>
         File.Exists(Path.Combine(AppContext.BaseDirectory, "coreclr.dll"));
 }

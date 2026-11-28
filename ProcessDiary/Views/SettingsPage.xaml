@@ -86,11 +86,20 @@
                     OnContent="Keep the main window hidden; use the tray icon to open it" />
             </StackPanel>
 
+            <StackPanel x:Name="UpdatesSettingsPanel" Spacing="8">
+                <TextBlock Text="Updates" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ToggleSwitch
+                    Header="Check for updates at startup"
+                    IsOn="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}"
+                    OffContent="Do not contact GitHub"
+                    OnContent="Check GitHub for newer releases" />
+            </StackPanel>
+
             <StackPanel Spacing="8">
                 <TextBlock Text="Privacy" Style="{StaticResource SubtitleTextBlockStyle}" />
                 <TextBlock
                     TextWrapping="Wrap"
-                    Text="Everything ProcessDiary records stays on this computer. Nothing is sent anywhere." />
+                    Text="Everything ProcessDiary records stays on this computer. Update checks contact GitHub only for release information; diary data is never transmitted." />
                 <Button Content="Delete all data…" Command="{x:Bind ViewModel.DeleteAllCommand}" />
                 <TextBlock Text="{x:Bind ViewModel.DeleteMessage, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.DeleteError, Mode=OneWay}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />

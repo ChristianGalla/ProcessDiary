@@ -119,6 +119,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool StartInBackground { get; set; }
 
     [ObservableProperty]
+    public partial bool CheckForUpdates { get; set; } = true;
+
+    [ObservableProperty]
     public partial string? ScreenshotFolderError { get; set; }
 
     [ObservableProperty]
@@ -190,6 +193,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             IsStartupStateLoading = _startupRegistration.IsEnabled is null;
             CanChangeStartup = _startupRegistration.IsEnabled is not null;
             StartInBackground = current.StartInBackground;
+            CheckForUpdates = current.CheckForUpdates;
             ScreenshotFolderError = null;
             CaptureIntervalError = null;
             OverlayHorizontalMarginError = null;
@@ -217,6 +221,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnStartAutomaticallyChanged(bool value) => QueueSave();
 
     partial void OnStartInBackgroundChanged(bool value) => QueueSave();
+
+    partial void OnCheckForUpdatesChanged(bool value) => QueueSave();
 
     private void OnStartupRegistrationChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -318,7 +324,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             OverlayCorner = SelectedOverlayCorner.Corner,
             OverlayHorizontalMargin = OverlayHorizontalMargin,
             OverlayVerticalMargin = OverlayVerticalMargin,
-            StartInBackground = StartInBackground
+            StartInBackground = StartInBackground,
+            CheckForUpdates = CheckForUpdates
         };
 
         try

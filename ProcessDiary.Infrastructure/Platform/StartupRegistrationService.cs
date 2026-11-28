@@ -12,7 +12,15 @@ public sealed class StartupRegistrationService : IStartupRegistrationService, IH
     private const string StartupTaskId = "ProcessDiaryStartup";
     private const string RegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RegistryValueName = "ProcessDiary";
+    private readonly IPackageIdentityService _packageIdentity;
     private bool? _isEnabled;
+
+    /// <summary>Initializes the startup registration service.</summary>
+    /// <param name="packageIdentity">Identifies whether package identity is available.</param>
+    public StartupRegistrationService(IPackageIdentityService packageIdentity)
+    {
+        _packageIdentity = packageIdentity;
+    }
 
     /// <inheritdoc />
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -36,7 +44,7 @@ public sealed class StartupRegistrationService : IStartupRegistrationService, IH
     /// <inheritdoc />
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        IsEnabled = IsPackaged()
+        IsEnabled = _packageIdentity.IsPackaged
             ? await GetPackagedStartupStateAsync(cancellationToken)
             : GetUnpackagedStartupState();
     }
@@ -48,7 +56,7 @@ public sealed class StartupRegistrationService : IStartupRegistrationService, IH
     public async Task SetEnabledAsync(bool enabled, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (IsPackaged())
+        if (_packageIdentity.IsPackaged)
         {
             await SetPackagedStartupAsync(enabled, cancellationToken);
         }
@@ -107,16 +115,4 @@ public sealed class StartupRegistrationService : IStartupRegistrationService, IH
         key.SetValue(RegistryValueName, $"\"{executablePath}\"");
     }
 
-    private static bool IsPackaged()
-    {
-        try
-        {
-            _ = Package.Current.Id;
-            return true;
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
-        }
     }
-}

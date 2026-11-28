@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Octokit;
 using ProcessDiary.Application;
 using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Infrastructure;
@@ -47,6 +48,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         }
 
         host.Services.GetRequiredService<ILogger<App>>().LogInformation("ProcessDiary started");
+        _ = host.Services.GetRequiredService<UpdateCheckService>().CheckAsync();
     }
 
     private static IHost BuildHost(DispatcherQueue queue)
@@ -65,6 +67,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IFileLauncherService, FileLauncherService>();
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
         services.AddSingleton<IApplicationExitService, ApplicationExitService>();
+        services.AddSingleton<IGitHubClient>(_ => new GitHubClient(new ProductHeaderValue("ProcessDiary")));
+        services.AddSingleton<UpdateCheckService>();
         services.AddSingleton<TrayIconService>();
 
         services.AddSingleton<MainViewModel>();

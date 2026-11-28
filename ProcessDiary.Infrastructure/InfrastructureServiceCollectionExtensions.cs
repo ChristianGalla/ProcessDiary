@@ -26,6 +26,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddDbContextFactory<DiaryDbContext>(o => o.UseSqlite($"Data Source={options.DatabasePath}"));
 
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IPackageIdentityService, PackageIdentityService>();
         services.AddSingleton<DiarySettingsProvider>();
         services.AddSingleton<IDiarySettingsProvider>(sp => sp.GetRequiredService<DiarySettingsProvider>());
         services.AddSingleton<PersistentSettingsStore>();
