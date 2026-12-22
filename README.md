@@ -117,16 +117,17 @@ dotnet test
 
 ### Lint and format
 
-The repository uses the .NET SDK analyzers and `dotnet format` with the shared `.editorconfig` policy. Run the formatter in auto-fix mode with:
+The repository uses the .NET SDK analyzers and `dotnet format` with the shared `.editorconfig` policy. `ProcessDiary.Format.slnf` excludes the WiX installer because `dotnet format` can only load C# and Visual Basic projects. Build the C# workspace first so project-reference assemblies are available, then run the formatter in auto-fix mode:
 
 ```powershell
-dotnet format ProcessDiary.slnx
+dotnet build ProcessDiary.Format.slnf -c Debug -p:Platform=x64
+dotnet format ProcessDiary.Format.slnf --no-restore
 ```
 
 Verify that no C# formatting or warning-level lint issues remain, matching CI:
 
 ```powershell
-dotnet format ProcessDiary.slnx --no-restore --verify-no-changes --severity warn
+dotnet format ProcessDiary.Format.slnf --no-restore --verify-no-changes --severity warn
 ```
 
 Lint GitHub Actions workflows with the official actionlint container:

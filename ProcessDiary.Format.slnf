@@ -1,0 +1,12 @@
+{
+  "solution": {
+    "path": "ProcessDiary.slnx",
+    "projects": [
+      "ProcessDiary.Application/ProcessDiary.Application.csproj",
+      "ProcessDiary.Domain/ProcessDiary.Domain.csproj",
+      "ProcessDiary.Infrastructure/ProcessDiary.Infrastructure.csproj",
+      "ProcessDiary.Tests/ProcessDiary.Tests.csproj",
+      "ProcessDiary/ProcessDiary.csproj"
+    ]
+  }
+}

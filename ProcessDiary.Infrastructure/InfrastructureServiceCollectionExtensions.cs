@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Infrastructure.Capture;
 using ProcessDiary.Infrastructure.Persistence;

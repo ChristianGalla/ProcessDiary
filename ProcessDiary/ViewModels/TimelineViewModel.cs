@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using ProcessDiary.Application.Privacy;
 using ProcessDiary.Application.Timeline;
-using ProcessDiary.Presentation;
 using ProcessDiary.Services;
 
 namespace ProcessDiary.ViewModels;

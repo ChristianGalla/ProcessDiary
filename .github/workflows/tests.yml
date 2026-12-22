@@ -9,6 +9,7 @@ on:
       - "ProcessDiary.Infrastructure/**"
       - "ProcessDiary.Tests/**"
       - "ProcessDiary.slnx"
+      - "ProcessDiary.Format.slnf"
       - ".editorconfig"
       - "**/Directory.*.props"
       - "**/Directory.*.targets"
@@ -23,6 +24,7 @@ on:
       - "ProcessDiary.Infrastructure/**"
       - "ProcessDiary.Tests/**"
       - "ProcessDiary.slnx"
+      - "ProcessDiary.Format.slnf"
       - ".editorconfig"
       - "**/Directory.*.props"
       - "**/Directory.*.targets"
@@ -55,8 +57,11 @@ jobs:
       - name: Restore
         run: dotnet restore ProcessDiary.slnx
 
+      - name: Build formatting workspace
+        run: dotnet build ProcessDiary.Format.slnf -c Debug -p:Platform=x64 --no-restore
+
       - name: Lint C#
-        run: dotnet format ProcessDiary.slnx --no-restore --verify-no-changes --severity warn
+        run: dotnet format ProcessDiary.Format.slnf --no-restore --verify-no-changes --severity warn
 
   lint-workflows:
     runs-on: ubuntu-latest
