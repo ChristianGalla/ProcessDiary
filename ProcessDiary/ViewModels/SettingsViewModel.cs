@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -5,7 +6,6 @@ using Microsoft.UI.Xaml;
 using ProcessDiary.Application.Privacy;
 using ProcessDiary.Domain.Abstractions;
 using ProcessDiary.Services;
-using System.ComponentModel;
 
 namespace ProcessDiary.ViewModels;
 

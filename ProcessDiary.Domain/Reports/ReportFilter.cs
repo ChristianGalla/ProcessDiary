@@ -45,17 +45,17 @@ public sealed record ReportFilter(ReportFilterKind Kind, DateOnly? Anchor = null
         switch (Kind)
         {
             case ReportFilterKind.Day:
-            {
-                var start = StartOfDay(Anchor ?? DateOnly.FromDateTime(now.DateTime), now.Offset);
-                return new ReportRange(start, start.AddDays(1));
-            }
+                {
+                    var start = StartOfDay(Anchor ?? DateOnly.FromDateTime(now.DateTime), now.Offset);
+                    return new ReportRange(start, start.AddDays(1));
+                }
             case ReportFilterKind.Week:
-            {
-                var day = Anchor ?? DateOnly.FromDateTime(now.DateTime);
-                var daysFromMonday = ((int)day.DayOfWeek + 6) % 7;
-                var start = StartOfDay(day.AddDays(-daysFromMonday), now.Offset);
-                return new ReportRange(start, start.AddDays(7));
-            }
+                {
+                    var day = Anchor ?? DateOnly.FromDateTime(now.DateTime);
+                    var daysFromMonday = ((int)day.DayOfWeek + 6) % 7;
+                    var start = StartOfDay(day.AddDays(-daysFromMonday), now.Offset);
+                    return new ReportRange(start, start.AddDays(7));
+                }
             case ReportFilterKind.SinceStartOfRecording:
                 return new ReportRange(context.FirstRecordedAt ?? now, now);
             case ReportFilterKind.SinceStartOfProcessDiaryRecording:
@@ -63,15 +63,15 @@ public sealed record ReportFilter(ReportFilterKind Kind, DateOnly? Anchor = null
             case ReportFilterKind.Last24Hours:
                 return new ReportRange(now.AddHours(-24), now);
             case ReportFilterKind.Between:
-            {
-                var from = From ?? throw new InvalidOperationException("Between filter requires From.");
-                var to = To ?? throw new InvalidOperationException("Between filter requires To.");
-                if (to < from)
                 {
-                    throw new ArgumentException("The end of the range must not be before the start.");
+                    var from = From ?? throw new InvalidOperationException("Between filter requires From.");
+                    var to = To ?? throw new InvalidOperationException("Between filter requires To.");
+                    if (to < from)
+                    {
+                        throw new ArgumentException("The end of the range must not be before the start.");
+                    }
+                    return new ReportRange(from, to);
                 }
-                return new ReportRange(from, to);
-            }
             default:
                 throw new ArgumentOutOfRangeException(nameof(Kind));
         }

@@ -1,7 +1,7 @@
+using System.ComponentModel;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Win32;
 using ProcessDiary.Domain.Abstractions;
-using System.ComponentModel;
 using Windows.ApplicationModel;
 
 namespace ProcessDiary.Infrastructure.Platform;
@@ -115,4 +115,4 @@ public sealed class StartupRegistrationService : IStartupRegistrationService, IH
         key.SetValue(RegistryValueName, $"\"{executablePath}\"");
     }
 
-    }
+}

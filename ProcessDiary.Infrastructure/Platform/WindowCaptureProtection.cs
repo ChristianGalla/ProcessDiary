@@ -1,7 +1,7 @@
+using ProcessDiary.Domain.Abstractions;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
-using ProcessDiary.Domain.Abstractions;
 
 namespace ProcessDiary.Infrastructure.Platform;
 

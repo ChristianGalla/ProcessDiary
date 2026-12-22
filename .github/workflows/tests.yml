@@ -9,11 +9,12 @@ on:
       - "ProcessDiary.Infrastructure/**"
       - "ProcessDiary.Tests/**"
       - "ProcessDiary.slnx"
+      - ".editorconfig"
       - "**/Directory.*.props"
       - "**/Directory.*.targets"
       - "global.json"
       - "nuget.config"
-      - ".github/workflows/tests.yml"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "ProcessDiary/**"
@@ -22,17 +23,51 @@ on:
       - "ProcessDiary.Infrastructure/**"
       - "ProcessDiary.Tests/**"
       - "ProcessDiary.slnx"
+      - ".editorconfig"
       - "**/Directory.*.props"
       - "**/Directory.*.targets"
       - "global.json"
       - "nuget.config"
-      - ".github/workflows/tests.yml"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
   checks: write
 
 jobs:
+  lint-dotnet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: lint-nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/*.wixproj', '**/Directory.*.props', '**/Directory.*.targets', 'nuget.config', 'global.json') }}
+          restore-keys: |
+            lint-nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore ProcessDiary.slnx
+
+      - name: Lint C#
+        run: dotnet format ProcessDiary.slnx --no-restore --verify-no-changes --severity warn
+
+  lint-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint GitHub Actions workflows
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
   test:
     runs-on: windows-latest
     steps:
@@ -40,7 +75,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Cache NuGet packages
         uses: actions/cache@v6

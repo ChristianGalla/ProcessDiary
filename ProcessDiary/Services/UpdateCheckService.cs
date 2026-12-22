@@ -118,4 +118,4 @@ public sealed class UpdateCheckService
         return new Version(version.Major, version.Minor, Math.Max(version.Build, 0));
     }
 
-    }
+}

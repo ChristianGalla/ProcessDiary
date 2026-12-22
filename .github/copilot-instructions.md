@@ -62,3 +62,6 @@ When implementing a plan file, always mark completed tasks directly as completed
 ## Commit Messages
 
 Use Conventional Commits for all commit messages: `<type>(<optional scope>): <description>`, with types such as `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`, and `revert`. Use `!` or a `BREAKING CHANGE:` footer for breaking changes.
+
+## GitHub Actions Workflow
+- For GitHub Actions workflow linting, prefer an official action or Docker-backed `uses:` reference with a semantic version tag that Dependabot can update, avoiding digest-pinned `run` commands and high-maintenance image hashes.

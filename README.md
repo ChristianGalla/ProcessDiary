@@ -115,6 +115,28 @@ The Domain layer has no dependency on WinUI. Win32 code is isolated behind inter
 dotnet test
 ```
 
+### Lint and format
+
+The repository uses the .NET SDK analyzers and `dotnet format` with the shared `.editorconfig` policy. Run the formatter in auto-fix mode with:
+
+```powershell
+dotnet format ProcessDiary.slnx
+```
+
+Verify that no C# formatting or warning-level lint issues remain, matching CI:
+
+```powershell
+dotnet format ProcessDiary.slnx --no-restore --verify-no-changes --severity warn
+```
+
+Lint GitHub Actions workflows with the official actionlint container:
+
+```powershell
+docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:latest -color
+```
+
+CI uses a semantic release tag, while the existing Dependabot GitHub Actions configuration proposes updates without requiring hash maintenance. actionlint does not provide auto-fix; correct reported workflow diagnostics manually. The .NET SDK version is pinned in `global.json`, and both local and CI commands use that version.
+
 ### Generate third-party licenses
 
 The About page expects generated dependency license notices in `ProcessDiary/Licenses`. These files are ignored by Git and generated automatically by the release workflow.
